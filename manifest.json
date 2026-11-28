@@ -1,1 +1,8 @@
-123
+{
+  "name": "功夫泡茶計時器",
+  "short_name": "泡茶計時",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#161a16",
+  "theme_color": "#1e241e"
+}
