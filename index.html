@@ -2,303 +2,876 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>功夫泡茶計時器</title>
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#1e241e">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#141715">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="泡茶計時">
+  <meta name="apple-mobile-web-app-title" content="功夫泡茶">
+  <link rel="manifest" href="./manifest.json">
+  <title>功夫茶計時器</title>
   <style>
     :root {
-      --bg: #161a16;
-      --card: #222922;
-      --accent: #8fb376;
-      --accent-dark: #5c7a48;
-      --text: #eef2ec;
-      --muted: #9aa897;
-      --danger: #d96b6b;
+      --bg: #141715;
+      --card: #1e2320;
+      --card-light: #272e2a;
+      --accent: #7da67d;
+      --accent-glow: rgba(125, 166, 125, 0.25);
+      --amber: #d4a359;
+      --danger: #c96b6b;
+      --text: #eef1ee;
+      --muted: #98a39a;
+      --border: #2f3833;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
     body {
       margin: 0;
-      padding: env(safe-area-inset-top, 20px) 16px 24px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px;
       background: var(--bg);
       color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-height: 100vh;
     }
-    h1 { font-size: 1.25rem; margin: 12px 0 16px; color: var(--accent); letter-spacing: 2px; }
-    .tea-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+
+    .container {
       width: 100%;
-      max-width: 400px;
-      margin-bottom: 16px;
+      max-width: 440px;
+      padding: 12px 0 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    .tea-btn {
-      background: var(--card);
-      border: 1px solid #323c32;
-      color: var(--text);
-      padding: 10px 6px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .tea-btn.active {
-      background: var(--accent-dark);
-      border-color: var(--accent);
-      font-weight: bold;
-    }
-    .card {
-      background: var(--card);
-      width: 100%;
-      max-width: 400px;
-      border-radius: 18px;
-      padding: 20px;
-      text-align: center;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-    }
-    .meta {
+
+    header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 10px;
+      padding: 4px 2px;
     }
-    .infusion-ctrl button {
-      background: #303a30;
-      border: none;
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
       color: var(--text);
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      font-size: 1rem;
-      margin: 0 4px;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .timer {
-      font-size: 4.5rem;
+    .icon-btn:active { opacity: 0.7; }
+
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+    .cat-tab {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .cat-tab.active {
+      background: var(--card-light);
+      border-color: var(--amber);
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .tea-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .tea-scroll::-webkit-scrollbar { display: none; }
+    .tea-chip {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tea-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #101511;
+      font-weight: 600;
+    }
+
+    .info-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .info-label { color: var(--muted); font-size: 11px; }
+    .info-val { color: var(--amber); font-weight: 600; font-size: 14px; }
+
+    .timer-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .timer-card.done {
+      border-color: var(--amber);
+      box-shadow: 0 0 24px rgba(212, 163, 89, 0.3);
+      animation: pulseBorder 1.2s infinite alternate;
+    }
+    @keyframes pulseBorder {
+      from { box-shadow: 0 0 8px rgba(212, 163, 89, 0.2); }
+      to { box-shadow: 0 0 28px rgba(212, 163, 89, 0.55); }
+    }
+
+    .steep-nav {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 8px;
+    }
+    .steep-btn {
+      background: var(--card-light);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .steep-btn:disabled { opacity: 0.3; }
+    .steep-title { text-align: center; }
+    .steep-badge { font-size: 18px; font-weight: 700; color: var(--text); }
+    .steep-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .ring-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-svg {
+      transform: rotate(-90deg);
+      width: 210px;
+      height: 210px;
+    }
+    .ring-bg { fill: none; stroke: var(--card-light); stroke-width: 10; }
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.15s linear, stroke 0.3s;
+    }
+    .timer-card.done .ring-progress { stroke: var(--amber); }
+    .time-center { position: absolute; text-align: center; }
+    .time-text {
+      font-size: 50px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      margin: 12px 0;
-      letter-spacing: 2px;
+      letter-spacing: 1px;
+      line-height: 1;
     }
-    .timer.done { color: var(--accent); }
-    .adjust-row {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .adjust-btn {
-      background: #2d362d;
-      border: 1px solid #3d493d;
+    .time-status { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .timer-card.done .time-status { color: var(--amber); font-weight: 600; }
+
+    .adjust-row { display: flex; gap: 10px; align-items: center; }
+    .adj-btn {
+      background: var(--card-light);
+      border: 1px solid var(--border);
       color: var(--text);
       padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .actions {
+    .adj-btn:active { background: var(--border); }
+
+    .action-row {
+      width: 100%;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
-    .btn-main {
+    .btn-primary {
       grid-column: span 2;
       background: var(--accent);
-      color: #111;
+      color: #101511;
       border: none;
-      padding: 16px;
-      border-radius: 12px;
-      font-size: 1.2rem;
-      font-weight: bold;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--accent-glow);
     }
-    .btn-main.running { background: var(--danger); color: #fff; }
-    .btn-sub {
-      background: #303a30;
+    .btn-primary.pause, .btn-primary.next {
+      background: var(--amber);
+      color: #1a140a;
+    }
+    .btn-secondary {
+      background: var(--card-light);
       color: var(--text);
-      border: none;
-      padding: 12px;
+      border: 1px solid var(--border);
       border-radius: 12px;
-      font-size: 1rem;
+      padding: 12px;
+      font-size: 14px;
+      cursor: pointer;
     }
-    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 14px; }
+    .btn-primary:active, .btn-secondary:active { transform: scale(0.98); }
+
+    .schedule-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .schedule-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .schedule-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .schedule-pills::-webkit-scrollbar { display: none; }
+    .pill {
+      flex: 0 0 auto;
+      background: var(--card-light);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 6px 10px;
+      text-align: center;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .pill.current {
+      border-color: var(--accent);
+      background: rgba(125, 166, 125, 0.15);
+    }
+    .pill span { display: block; color: var(--muted); font-size: 11px; }
+    .pill strong { color: var(--text); font-size: 13px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { margin: 0; font-size: 17px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: span 2; }
+    .form-group label { font-size: 12px; color: var(--muted); }
+    .form-group input, .form-group select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+    .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+    .btn-danger {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <h1>🍵 功夫泡茶計時器</h1>
+  <div class="container">
+    <header>
+      <h1>🍵 功夫泡茶</h1>
+      <div>
+        <button class="icon-btn" onclick="openModal('edit')">編輯此茶</button>
+        <button class="icon-btn" onclick="openModal('new')">＋新增</button>
+      </div>
+    </header>
 
-  <div class="tea-grid" id="teaGrid"></div>
+    <div class="cat-tabs" id="catTabs"></div>
+    <div class="tea-scroll" id="teaList"></div>
 
-  <div class="card">
-    <div class="meta">
-      <span id="tempLabel">水溫：95°C</span>
-      <div class="infusion-ctrl">
-        <button onclick="changeInfusion(-1)">-</button>
-        <span>第 <strong id="infusionNum">1</strong> 泡</span>
-        <button onclick="changeInfusion(1)">+</button>
+    <div class="info-bar">
+      <div class="info-item">
+        <span class="info-label">建議水溫</span>
+        <span class="info-val" id="infoTemp">95°C</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">置茶量參考</span>
+        <span class="info-val" id="infoRatio">球狀鋪滿壺底</span>
+      </div>
+      <div class="info-item" style="text-align:right;">
+        <span class="info-label">遞增規則</span>
+        <span class="info-val" id="infoRule">+10秒 / 泡</span>
       </div>
     </div>
 
-    <div class="timer" id="timerDisplay">00:50</div>
+    <div class="timer-card" id="timerCard">
+      <div class="steep-nav">
+        <button class="steep-btn" id="prevSteepBtn" onclick="changeSteep(-1)">‹</button>
+        <div class="steep-title">
+          <div class="steep-badge" id="steepLabel">第 1 泡</div>
+          <div class="steep-sub" id="steepHint">首泡讓茶葉充分舒展</div>
+        </div>
+        <button class="steep-btn" id="nextSteepBtn" onclick="changeSteep(1)">›</button>
+      </div>
 
-    <div class="adjust-row">
-      <button class="adjust-btn" onclick="adjustTime(-10)">-10秒</button>
-      <button class="adjust-btn" onclick="adjustTime(-5)">-5秒</button>
-      <button class="adjust-btn" onclick="adjustTime(5)">+5秒</button>
-      <button class="adjust-btn" onclick="adjustTime(10)">+10秒</button>
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 220 220">
+          <circle class="ring-bg" cx="110" cy="110" r="98"></circle>
+          <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="98"></circle>
+        </svg>
+        <div class="time-center">
+          <div class="time-text" id="timeDisplay">00:45</div>
+          <div class="time-status" id="timeStatus">準備就緒</div>
+        </div>
+      </div>
+
+      <div class="adjust-row">
+        <button class="adj-btn" onclick="adjustSeconds(-5)">-5 秒</button>
+        <button class="adj-btn" onclick="resetCurrentSteep()">重設本泡</button>
+        <button class="adj-btn" onclick="adjustSeconds(5)">+5 秒</button>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-primary" id="mainBtn" onclick="handleMainBtn()">開始計時</button>
+        <button class="btn-secondary" onclick="resetToStart()">歸零重泡</button>
+        <button class="btn-secondary" onclick="testChime()">測試提示音</button>
+      </div>
     </div>
 
-    <div class="actions">
-      <button class="btn-main" id="startBtn" onclick="toggleTimer()">開始計時</button>
-      <button class="btn-sub" onclick="resetTimer()">重設本泡</button>
-      <button class="btn-sub" onclick="nextInfusion()">下一泡 ▶</button>
+    <div class="schedule-card">
+      <div class="schedule-title">
+        <span>本茶種沖泡節奏（點擊可跳轉）</span>
+        <span id="teaNameMini">鐵觀音蜜香烏龍</span>
+      </div>
+      <div class="schedule-pills" id="schedulePills"></div>
     </div>
-    <div class="hint" id="teaNote">建議：第一泡溫潤泡可略過或快沖</div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">編輯茶種</h2>
+        <button class="icon-btn" onclick="closeModal()">關閉</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>茶種名稱</label>
+          <input type="text" id="fName" placeholder="例如：梨山高冷茶">
+        </div>
+        <div class="form-group full">
+          <label>茶葉分類</label>
+          <select id="fCat">
+            <option value="烏龍青茶">烏龍青茶</option>
+            <option value="紅茶">紅茶</option>
+            <option value="綠茶白茶">綠茶白茶</option>
+            <option value="普洱黑茶">普洱黑茶</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>建議水溫</label>
+          <input type="text" id="fTemp" placeholder="95°C">
+        </div>
+        <div class="form-group">
+          <label>置茶量參考</label>
+          <input type="text" id="fRatio" placeholder="壺底 1/4">
+        </div>
+        <div class="form-group">
+          <label>溫潤泡（秒，0 為跳過）</label>
+          <input type="number" id="fRinse" min="0" inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label>第 1 泡（秒）</label>
+          <input type="number" id="fFirst" min="5" inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label>第 2 泡（秒）</label>
+          <input type="number" id="fSecond" min="5" inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label>第 3 泡起每泡遞增（秒）</label>
+          <input type="number" id="fInc" min="0" inputmode="numeric">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-danger" id="deleteTeaBtn" onclick="deleteCurrentTea()">刪除</button>
+        <button class="btn-primary" style="flex:1; padding:12px;" onclick="saveTea()">儲存設定</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    // 茶種設定：base(第一泡秒數), step(每泡遞增秒數), temp(建議水溫)
-    const TEAS = [
-      { name: "高山烏龍", base: 50, step: 15, temp: "95°C", note: "球型烏龍，第一泡舒展茶葉" },
-      { name: "凍頂烏龍", base: 45, step: 15, temp: "95°C", note: "中焙火，香氣濃郁耐泡" },
-      { name: "鐵觀音",   base: 40, step: 15, temp: "98°C", note: "高溫激發焙火韻味" },
-      { name: "日月潭紅茶", base: 35, step: 10, temp: "90°C", note: "避免過久產生苦澀" },
-      { name: "普洱茶",   base: 15, step: 10, temp: "100°C", note: "前兩泡快出湯，越泡越醇" },
-      { name: "綠茶/碧螺春", base: 30, step: 10, temp: "80°C", note: "低溫沖泡保留鮮甜" }
+    const STORAGE_KEY = 'gongfu_tea_presets_v2';
+    const CATEGORIES = ['全部', '烏龍青茶', '紅茶', '綠茶白茶', '普洱黑茶'];
+
+    const DEFAULT_TEAS = [
+      { id: 'tgy_honey', cat: '烏龍青茶', name: '鐵觀音蜜香烏龍', temp: '92-95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
+      { id: 'tieguanyin', cat: '烏龍青茶', name: '木柵鐵觀音', temp: '95-100°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
+      { id: 'honey_oolong', cat: '烏龍青茶', name: '蜜香烏龍 / 貴妃', temp: '90-95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
+      { id: 'gaoshan', cat: '烏龍青茶', name: '高山烏龍', temp: '95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 50, second: 40, inc: 10 },
+      { id: 'dongding', cat: '烏龍青茶', name: '凍頂烏龍', temp: '95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
+      { id: 'jinxuan', cat: '烏龍青茶', name: '金萱烏龍', temp: '90-95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
+      { id: 'sijichun', cat: '烏龍青茶', name: '四季春', temp: '90-95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 40, second: 30, inc: 10 },
+      { id: 'red_oolong', cat: '烏龍青茶', name: '台東紅烏龍', temp: '95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
+      { id: 'baozhong', cat: '烏龍青茶', name: '文山包種', temp: '90°C', ratio: '條索約 1/3 壺', rinse: 0,  first: 40, second: 35, inc: 10 },
+      { id: 'beauty', cat: '烏龍青茶', name: '東方美人', temp: '85°C', ratio: '條索約 1/3 壺', rinse: 0,  first: 45, second: 45, inc: 15 },
+      { id: 'yancha', cat: '烏龍青茶', name: '武夷岩茶 / 大紅袍', temp: '100°C', ratio: '條索約 1/3 壺', rinse: 5, first: 15, second: 15, inc: 10 },
+
+      { id: 'ruby18', cat: '紅茶', name: '台茶18號 紅玉', temp: '90°C', ratio: '條索 1g:20ml', rinse: 0, first: 40, second: 35, inc: 15 },
+      { id: 'honey_black', cat: '紅茶', name: '蜜香紅茶', temp: '90°C', ratio: '條索 1g:20ml', rinse: 0, first: 40, second: 35, inc: 15 },
+      { id: 'assam', cat: '紅茶', name: '阿薩姆紅茶', temp: '90-95°C', ratio: '條索 1g:20ml', rinse: 0, first: 35, second: 30, inc: 10 },
+      { id: 'hongyun', cat: '紅茶', name: '台茶21號 紅韻', temp: '90°C', ratio: '條索 1g:20ml', rinse: 0, first: 40, second: 35, inc: 15 },
+
+      { id: 'biluochun', cat: '綠茶白茶', name: '三峽碧螺春', temp: '80°C', ratio: '1g:25ml', rinse: 0, first: 45, second: 45, inc: 15 },
+      { id: 'longjing', cat: '綠茶白茶', name: '龍井 / 煎茶', temp: '80°C', ratio: '1g:25ml', rinse: 0, first: 40, second: 40, inc: 15 },
+      { id: 'white_tea', cat: '綠茶白茶', name: '老白茶 / 壽眉', temp: '95-100°C', ratio: '1g:20ml', rinse: 10, first: 25, second: 20, inc: 10 },
+
+      { id: 'puerh_ripe', cat: '普洱黑茶', name: '普洱熟茶', temp: '100°C', ratio: '約 1/5 壺', rinse: 10, first: 15, second: 15, inc: 10 },
+      { id: 'puerh_raw', cat: '普洱黑茶', name: '普洱生茶（新茶）', temp: '95°C', ratio: '約 1/5 壺', rinse: 5, first: 15, second: 15, inc: 10 },
+      { id: 'puerh_aged', cat: '普洱黑茶', name: '老普洱生茶', temp: '100°C', ratio: '約 1/5 壺', rinse: 10, first: 15, second: 15, inc: 10 }
     ];
 
-    let currentTea = 0;
-    let infusion = 1;
-    let remaining = TEAS[0].base;
+    let teas = loadTeas();
+    let currentCat = '全部';
+    let currentTeaId = teas[0].id;
+    let currentSteep = 0;
+    let totalSeconds = 45;
+    let remainingMs = 45000;
+    let endTime = 0;
     let timerId = null;
+    let state = 'idle';
+    let modalMode = 'edit';
+    let wakeLock = null;
     let audioCtx = null;
 
-    const teaGrid = document.getElementById("teaGrid");
-    const timerDisplay = document.getElementById("timerDisplay");
-    const startBtn = document.getElementById("startBtn");
-    const infusionNum = document.getElementById("infusionNum");
-    const tempLabel = document.getElementById("tempLabel");
-    const teaNote = document.getElementById("teaNote");
+    const ring = document.getElementById('ringProgress');
+    const CIRCUMFERENCE = 2 * Math.PI * 98;
+    ring.style.strokeDasharray = CIRCUMFERENCE;
 
-    function renderTeas() {
-      teaGrid.innerHTML = TEAS.map((t, i) => `
-        <button class="tea-btn ${i === currentTea ? 'active' : ''}" onclick="selectTea(${i})">
+    function loadTeas() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_TEAS));
+    }
+
+    function saveTeasToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(teas));
+    }
+
+    function getTea() {
+      return teas.find(t => t.id === currentTeaId) || teas[0];
+    }
+
+    function getSecondsForSteep(tea, steep) {
+      if (steep === 0) return tea.rinse;
+      if (steep === 1) return tea.first;
+      if (steep === 2) return tea.second;
+      return tea.second + (steep - 2) * tea.inc;
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function renderCatTabs() {
+      document.getElementById('catTabs').innerHTML = CATEGORIES.map(c => `
+        <button class="cat-tab ${c === currentCat ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>
+      `).join('');
+    }
+
+    function selectCat(cat) {
+      currentCat = cat;
+      renderCatTabs();
+      const filtered = getFilteredTeas();
+      if (filtered.length > 0 && !filtered.some(t => t.id === currentTeaId)) {
+        selectTea(filtered[0].id);
+      } else {
+        renderTeaList();
+      }
+    }
+
+    function getFilteredTeas() {
+      return currentCat === '全部' ? teas : teas.filter(t => t.cat === currentCat);
+    }
+
+    function renderTeaList() {
+      const listEl = document.getElementById('teaList');
+      const filtered = getFilteredTeas();
+      listEl.innerHTML = filtered.map(t => `
+        <button class="tea-chip ${t.id === currentTeaId ? 'active' : ''}" onclick="selectTea('${t.id}')">
           ${t.name}
         </button>
-      `).join("");
+      `).join('');
     }
 
-    function selectTea(idx) {
+    function selectTea(id) {
       stopTimer();
-      currentTea = idx;
-      infusion = 1;
-      updateTargetTime();
-      renderTeas();
+      currentTeaId = id;
+      const tea = getTea();
+      currentSteep = tea.rinse > 0 ? 0 : 1;
+      loadCurrentSteep();
+      renderTeaList();
     }
 
-    function updateTargetTime() {
-      const t = TEAS[currentTea];
-      remaining = t.base + (infusion - 1) * t.step;
-      infusionNum.textContent = infusion;
-      tempLabel.textContent = `水溫：${t.temp}`;
-      teaNote.textContent = `建議：${t.note}`;
-      timerDisplay.classList.remove("done");
-      updateDisplay();
-    }
-
-    function updateDisplay() {
-      const m = String(Math.floor(remaining / 60)).padStart(2, "0");
-      const s = String(remaining % 60).padStart(2, "0");
-      timerDisplay.textContent = `${m}:${s}`;
-    }
-
-    function adjustTime(sec) {
-      remaining = Math.max(5, remaining + sec);
-      updateDisplay();
-    }
-
-    function changeInfusion(delta) {
+    function loadCurrentSteep() {
       stopTimer();
-      infusion = Math.max(1, infusion + delta);
-      updateTargetTime();
+      const tea = getTea();
+      if (currentSteep === 0 && tea.rinse <= 0) currentSteep = 1;
+      totalSeconds = Math.max(5, getSecondsForSteep(tea, currentSteep));
+      remainingMs = totalSeconds * 1000;
+      state = 'idle';
+      updateUI();
     }
 
-    function nextInfusion() {
-      changeInfusion(1);
+    function updateUI() {
+      const tea = getTea();
+      document.getElementById('infoTemp').textContent = tea.temp;
+      document.getElementById('infoRatio').textContent = tea.ratio;
+      document.getElementById('infoRule').textContent = `+${tea.inc}秒 / 泡`;
+      document.getElementById('teaNameMini').textContent = tea.name;
+
+      const labelEl = document.getElementById('steepLabel');
+      const hintEl = document.getElementById('steepHint');
+      if (currentSteep === 0) {
+        labelEl.textContent = '溫潤泡（醒茶）';
+        hintEl.textContent = '快速潤澤茶葉並溫杯，茶湯可倒掉';
+      } else {
+        labelEl.textContent = `第 ${currentSteep} 泡`;
+        if (currentSteep === 1) hintEl.textContent = '首泡讓茶葉充分舒展';
+        else if (currentSteep === 2) hintEl.textContent = '茶葉已開，風味最飽滿';
+        else hintEl.textContent = `較前一泡自動遞增 ${tea.inc} 秒`;
+      }
+
+      const minSteep = tea.rinse > 0 ? 0 : 1;
+      document.getElementById('prevSteepBtn').disabled = (currentSteep <= minSteep);
+
+      const secLeft = remainingMs / 1000;
+      document.getElementById('timeDisplay').textContent = formatTime(secLeft);
+      const ratio = totalSeconds > 0 ? Math.max(0, Math.min(1, secLeft / totalSeconds)) : 0;
+      ring.style.strokeDashoffset = CIRCUMFERENCE * (1 - ratio);
+
+      const card = document.getElementById('timerCard');
+      const statusEl = document.getElementById('timeStatus');
+      const mainBtn = document.getElementById('mainBtn');
+
+      card.classList.remove('done');
+      mainBtn.classList.remove('pause', 'next');
+
+      if (state === 'idle') {
+        statusEl.textContent = '準備就緒';
+        mainBtn.textContent = '開始計時';
+      } else if (state === 'running') {
+        statusEl.textContent = '浸泡中...';
+        mainBtn.textContent = '暫停';
+        mainBtn.classList.add('pause');
+      } else if (state === 'paused') {
+        statusEl.textContent = '已暫停';
+        mainBtn.textContent = '繼續計時';
+      } else if (state === 'done') {
+        card.classList.add('done');
+        statusEl.textContent = '時間到！請出湯';
+        mainBtn.textContent = `出湯完成 → 進入第 ${currentSteep + 1} 泡`;
+        mainBtn.classList.add('next');
+      }
+
+      renderSchedulePills();
     }
 
-    function resetTimer() {
+    function renderSchedulePills() {
+      const tea = getTea();
+      const start = tea.rinse > 0 ? 0 : 1;
+      const end = Math.max(8, currentSteep + 3);
+      let html = '';
+      for (let i = start; i <= end; i++) {
+        const s = getSecondsForSteep(tea, i);
+        const title = i === 0 ? '溫潤' : `第${i}泡`;
+        html += `
+          <div class="pill ${i === currentSteep ? 'current' : ''}" onclick="jumpToSteep(${i})">
+            <span>${title}</span>
+            <strong>${s}s</strong>
+          </div>
+        `;
+      }
+      document.getElementById('schedulePills').innerHTML = html;
+    }
+
+    function jumpToSteep(n) { currentSteep = n; loadCurrentSteep(); }
+
+    function changeSteep(delta) {
+      const tea = getTea();
+      const minSteep = tea.rinse > 0 ? 0 : 1;
+      currentSteep = Math.max(minSteep, currentSteep + delta);
+      loadCurrentSteep();
+    }
+
+    function adjustSeconds(delta) {
+      if (state === 'done') return;
+      const deltaMs = delta * 1000;
+      remainingMs = Math.max(1000, remainingMs + deltaMs);
+      if (state === 'idle') {
+        totalSeconds = Math.max(1, Math.round(remainingMs / 1000));
+      } else if (state === 'running') {
+        endTime += deltaMs;
+        totalSeconds = Math.max(totalSeconds, Math.ceil(remainingMs / 1000));
+      }
+      updateUI();
+    }
+
+    function resetCurrentSteep() { loadCurrentSteep(); }
+
+    function resetToStart() {
+      const tea = getTea();
+      currentSteep = tea.rinse > 0 ? 0 : 1;
+      loadCurrentSteep();
+    }
+
+    function handleMainBtn() {
+      unlockAudio();
+      if (state === 'idle' || state === 'paused') startTimer();
+      else if (state === 'running') pauseTimer();
+      else if (state === 'done') { currentSteep += 1; loadCurrentSteep(); }
+    }
+
+    function startTimer() {
+      state = 'running';
+      endTime = Date.now() + remainingMs;
+      requestWakeLock();
+      updateUI();
+      timerId = setInterval(() => {
+        remainingMs = endTime - Date.now();
+        if (remainingMs <= 0) { remainingMs = 0; finishTimer(); }
+        else updateUI();
+      }, 100);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerId);
+      timerId = null;
+      remainingMs = Math.max(0, endTime - Date.now());
+      state = 'paused';
+      releaseWakeLock();
+      updateUI();
+    }
+
+    function stopTimer() {
+      clearInterval(timerId);
+      timerId = null;
+      releaseWakeLock();
+    }
+
+    function finishTimer() {
       stopTimer();
-      updateTargetTime();
+      state = 'done';
+      updateUI();
+      playChime();
+      if (navigator.vibrate) navigator.vibrate([200, 120, 200, 120, 400]);
+    }
+
+    async function requestWakeLock() {
+      try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+    }
+    function releaseWakeLock() {
+      if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
     }
 
     function unlockAudio() {
       if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
       }
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     }
 
     function playChime() {
+      unlockAudio();
       if (!audioCtx) return;
-      [523.25, 659.25, 783.99].forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
+      const now = audioCtx.currentTime;
+      [0, 0.75].forEach(offset => {
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = freq;
-        const start = audioCtx.currentTime + idx * 0.18;
-        gain.gain.setValueAtTime(0.25, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.6);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(start);
-        osc.stop(start + 0.6);
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(528, now + offset);
+        osc2.frequency.setValueAtTime(1056, now + offset);
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.32, now + offset + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 1.4);
+        osc1.connect(gain); osc2.connect(gain); gain.connect(audioCtx.destination);
+        osc1.start(now + offset); osc2.start(now + offset);
+        osc1.stop(now + offset + 1.5); osc2.stop(now + offset + 1.5);
       });
     }
 
-    function toggleTimer() {
-      unlockAudio();
-      if (timerId) {
-        stopTimer();
+    function testChime() { playChime(); }
+
+    function openModal(mode) {
+      modalMode = mode;
+      const isEdit = mode === 'edit';
+      document.getElementById('modalTitle').textContent = isEdit ? '編輯茶種設定' : '新增自訂茶種';
+      document.getElementById('deleteTeaBtn').style.display = (isEdit && teas.length > 1) ? 'block' : 'none';
+
+      if (isEdit) {
+        const t = getTea();
+        document.getElementById('fName').value = t.name;
+        document.getElementById('fCat').value = t.cat || '烏龍青茶';
+        document.getElementById('fTemp').value = t.temp;
+        document.getElementById('fRatio').value = t.ratio;
+        document.getElementById('fRinse').value = t.rinse;
+        document.getElementById('fFirst').value = t.first;
+        document.getElementById('fSecond').value = t.second;
+        document.getElementById('fInc').value = t.inc;
       } else {
-        if (remaining <= 0) updateTargetTime();
-        startBtn.textContent = "暫停";
-        startBtn.classList.add("running");
-        timerDisplay.classList.remove("done");
-        timerId = setInterval(() => {
-          remaining--;
-          updateDisplay();
-          if (remaining <= 0) {
-            stopTimer();
-            timerDisplay.classList.add("done");
-            playChime();
-          }
-        }, 1000);
+        document.getElementById('fName').value = '';
+        document.getElementById('fCat').value = currentCat === '全部' ? '烏龍青茶' : currentCat;
+        document.getElementById('fTemp').value = '95°C';
+        document.getElementById('fRatio').value = '球狀鋪滿壺底';
+        document.getElementById('fRinse').value = 10;
+        document.getElementById('fFirst').value = 45;
+        document.getElementById('fSecond').value = 35;
+        document.getElementById('fInc').value = 10;
       }
+      document.getElementById('modalBackdrop').classList.add('open');
     }
 
-    function stopTimer() {
-      if (timerId) {
-        clearInterval(timerId);
-        timerId = null;
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+
+    function saveTea() {
+      const name = document.getElementById('fName').value.trim();
+      if (!name) { alert('請輸入茶種名稱'); return; }
+      const item = {
+        id: modalMode === 'edit' ? currentTeaId : 'tea_' + Date.now(),
+        cat: document.getElementById('fCat').value,
+        name,
+        temp: document.getElementById('fTemp').value.trim() || '95°C',
+        ratio: document.getElementById('fRatio').value.trim() || '依個人習慣',
+        rinse: Math.max(0, parseInt(document.getElementById('fRinse').value, 10) || 0),
+        first: Math.max(5, parseInt(document.getElementById('fFirst').value, 10) || 45),
+        second: Math.max(5, parseInt(document.getElementById('fSecond').value, 10) || 35),
+        inc: Math.max(0, parseInt(document.getElementById('fInc').value, 10) || 10)
+      };
+
+      if (modalMode === 'edit') {
+        const idx = teas.findIndex(t => t.id === currentTeaId);
+        if (idx >= 0) teas[idx] = item;
+      } else {
+        teas.push(item);
+        currentTeaId = item.id;
       }
-      startBtn.textContent = "開始計時";
-      startBtn.classList.remove("running");
+      saveTeasToStorage();
+      closeModal();
+      if (currentCat !== '全部' && currentCat !== item.cat) currentCat = item.cat;
+      renderCatTabs();
+      selectTea(item.id);
     }
 
-    renderTeas();
-    updateTargetTime();
+    function deleteCurrentTea() {
+      if (teas.length <= 1) return;
+      if (!confirm(`確定要刪除「${getTea().name}」嗎？`)) return;
+      teas = teas.filter(t => t.id !== currentTeaId);
+      currentTeaId = teas[0].id;
+      saveTeasToStorage();
+      closeModal();
+      renderCatTabs();
+      selectTea(currentTeaId);
+    }
+
+    renderCatTabs();
+    selectTea(currentTeaId);
 
     // 註冊離線 Service Worker
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
   </script>
