@@ -1,8 +1,9 @@
-const CACHE_NAME = 'gongfu-tea-pwa-v1';
+const CACHE_NAME = 'gongfu-tea-pwa-v3';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon.jpeg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="功夫泡茶">
+  <link rel="apple-touch-icon" href="./icon.jpeg">
+  <link rel="icon" type="image/jpeg" href="./icon.jpeg">
   <link rel="manifest" href="./manifest.json">
   <title>功夫茶計時器</title>
   <style>
@@ -72,30 +74,6 @@
       cursor: pointer;
     }
     .icon-btn:active { opacity: 0.7; }
-
-    .cat-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .cat-tabs::-webkit-scrollbar { display: none; }
-    .cat-tab {
-      flex: 0 0 auto;
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .cat-tab.active {
-      background: var(--card-light);
-      border-color: var(--amber);
-      color: var(--amber);
-      font-weight: 600;
-    }
 
     .tea-scroll {
       display: flex;
@@ -336,7 +314,7 @@
     .form-group { display: flex; flex-direction: column; gap: 4px; }
     .form-group.full { grid-column: span 2; }
     .form-group label { font-size: 12px; color: var(--muted); }
-    .form-group input, .form-group select {
+    .form-group input {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
@@ -345,7 +323,7 @@
       font-size: 16px;
       outline: none;
     }
-    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+    .form-group input:focus { border-color: var(--accent); }
     .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
     .btn-danger {
       background: transparent;
@@ -368,7 +346,6 @@
       </div>
     </header>
 
-    <div class="cat-tabs" id="catTabs"></div>
     <div class="tea-scroll" id="teaList"></div>
 
     <div class="info-bar">
@@ -402,7 +379,7 @@
           <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="98"></circle>
         </svg>
         <div class="time-center">
-          <div class="time-text" id="timeDisplay">00:45</div>
+          <div class="time-text" id="timeDisplay">00:50</div>
           <div class="time-status" id="timeStatus">準備就緒</div>
         </div>
       </div>
@@ -423,7 +400,7 @@
     <div class="schedule-card">
       <div class="schedule-title">
         <span>本茶種沖泡節奏（點擊可跳轉）</span>
-        <span id="teaNameMini">鐵觀音蜜香烏龍</span>
+        <span id="teaNameMini">球狀・清香（高山茶）</span>
       </div>
       <div class="schedule-pills" id="schedulePills"></div>
     </div>
@@ -440,22 +417,13 @@
           <label>茶種名稱</label>
           <input type="text" id="fName" placeholder="例如：梨山高冷茶">
         </div>
-        <div class="form-group full">
-          <label>茶葉分類</label>
-          <select id="fCat">
-            <option value="烏龍青茶">烏龍青茶</option>
-            <option value="紅茶">紅茶</option>
-            <option value="綠茶白茶">綠茶白茶</option>
-            <option value="普洱黑茶">普洱黑茶</option>
-          </select>
-        </div>
         <div class="form-group">
           <label>建議水溫</label>
           <input type="text" id="fTemp" placeholder="95°C">
         </div>
         <div class="form-group">
           <label>置茶量參考</label>
-          <input type="text" id="fRatio" placeholder="壺底 1/4">
+          <input type="text" id="fRatio" placeholder="球狀鋪滿壺底">
         </div>
         <div class="form-group">
           <label>溫潤泡（秒，0 為跳過）</label>
@@ -482,42 +450,21 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'gongfu_tea_presets_v2';
-    const CATEGORIES = ['全部', '烏龍青茶', '紅茶', '綠茶白茶', '普洱黑茶'];
+    const STORAGE_KEY = 'gongfu_tea_presets_v3';
 
     const DEFAULT_TEAS = [
-      { id: 'tgy_honey', cat: '烏龍青茶', name: '鐵觀音蜜香烏龍', temp: '92-95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
-      { id: 'tieguanyin', cat: '烏龍青茶', name: '木柵鐵觀音', temp: '95-100°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
-      { id: 'honey_oolong', cat: '烏龍青茶', name: '蜜香烏龍 / 貴妃', temp: '90-95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
-      { id: 'gaoshan', cat: '烏龍青茶', name: '高山烏龍', temp: '95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 50, second: 40, inc: 10 },
-      { id: 'dongding', cat: '烏龍青茶', name: '凍頂烏龍', temp: '95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
-      { id: 'jinxuan', cat: '烏龍青茶', name: '金萱烏龍', temp: '90-95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
-      { id: 'sijichun', cat: '烏龍青茶', name: '四季春', temp: '90-95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 40, second: 30, inc: 10 },
-      { id: 'red_oolong', cat: '烏龍青茶', name: '台東紅烏龍', temp: '95°C', ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
-      { id: 'baozhong', cat: '烏龍青茶', name: '文山包種', temp: '90°C', ratio: '條索約 1/3 壺', rinse: 0,  first: 40, second: 35, inc: 10 },
-      { id: 'beauty', cat: '烏龍青茶', name: '東方美人', temp: '85°C', ratio: '條索約 1/3 壺', rinse: 0,  first: 45, second: 45, inc: 15 },
-      { id: 'yancha', cat: '烏龍青茶', name: '武夷岩茶 / 大紅袍', temp: '100°C', ratio: '條索約 1/3 壺', rinse: 5, first: 15, second: 15, inc: 10 },
-
-      { id: 'ruby18', cat: '紅茶', name: '台茶18號 紅玉', temp: '90°C', ratio: '條索 1g:20ml', rinse: 0, first: 40, second: 35, inc: 15 },
-      { id: 'honey_black', cat: '紅茶', name: '蜜香紅茶', temp: '90°C', ratio: '條索 1g:20ml', rinse: 0, first: 40, second: 35, inc: 15 },
-      { id: 'assam', cat: '紅茶', name: '阿薩姆紅茶', temp: '90-95°C', ratio: '條索 1g:20ml', rinse: 0, first: 35, second: 30, inc: 10 },
-      { id: 'hongyun', cat: '紅茶', name: '台茶21號 紅韻', temp: '90°C', ratio: '條索 1g:20ml', rinse: 0, first: 40, second: 35, inc: 15 },
-
-      { id: 'biluochun', cat: '綠茶白茶', name: '三峽碧螺春', temp: '80°C', ratio: '1g:25ml', rinse: 0, first: 45, second: 45, inc: 15 },
-      { id: 'longjing', cat: '綠茶白茶', name: '龍井 / 煎茶', temp: '80°C', ratio: '1g:25ml', rinse: 0, first: 40, second: 40, inc: 15 },
-      { id: 'white_tea', cat: '綠茶白茶', name: '老白茶 / 壽眉', temp: '95-100°C', ratio: '1g:20ml', rinse: 10, first: 25, second: 20, inc: 10 },
-
-      { id: 'puerh_ripe', cat: '普洱黑茶', name: '普洱熟茶', temp: '100°C', ratio: '約 1/5 壺', rinse: 10, first: 15, second: 15, inc: 10 },
-      { id: 'puerh_raw', cat: '普洱黑茶', name: '普洱生茶（新茶）', temp: '95°C', ratio: '約 1/5 壺', rinse: 5, first: 15, second: 15, inc: 10 },
-      { id: 'puerh_aged', cat: '普洱黑茶', name: '老普洱生茶', temp: '100°C', ratio: '約 1/5 壺', rinse: 10, first: 15, second: 15, inc: 10 }
+      { id: 'ball_light',  name: '球狀・清香（高山茶）',    temp: '95°C',    ratio: '球狀鋪滿壺底', rinse: 10, first: 50, second: 40, inc: 10 },
+      { id: 'ball_roast',  name: '球狀・焙火（凍頂/鐵觀音）', temp: '95°C',    ratio: '球狀鋪滿壺底', rinse: 10, first: 45, second: 35, inc: 10 },
+      { id: 'strip_green', name: '條索・花香（包種/綠茶）',   temp: '85-90°C', ratio: '條索約 1/3 壺', rinse: 0,  first: 40, second: 40, inc: 15 },
+      { id: 'strip_black', name: '條索・紅茶（紅玉/蜜香）',   temp: '90°C',    ratio: '條索 1g:20ml',  rinse: 0,  first: 40, second: 35, inc: 15 },
+      { id: 'cake_aged',   name: '茶餅・老茶（普洱/岩茶）',   temp: '100°C',   ratio: '約 1/5 壺',     rinse: 10, first: 15, second: 15, inc: 10 }
     ];
 
     let teas = loadTeas();
-    let currentCat = '全部';
     let currentTeaId = teas[0].id;
     let currentSteep = 0;
-    let totalSeconds = 45;
-    let remainingMs = 45000;
+    let totalSeconds = 50;
+    let remainingMs = 50000;
     let endTime = 0;
     let timerId = null;
     let state = 'idle';
@@ -562,31 +509,9 @@
       return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     }
 
-    function renderCatTabs() {
-      document.getElementById('catTabs').innerHTML = CATEGORIES.map(c => `
-        <button class="cat-tab ${c === currentCat ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>
-      `).join('');
-    }
-
-    function selectCat(cat) {
-      currentCat = cat;
-      renderCatTabs();
-      const filtered = getFilteredTeas();
-      if (filtered.length > 0 && !filtered.some(t => t.id === currentTeaId)) {
-        selectTea(filtered[0].id);
-      } else {
-        renderTeaList();
-      }
-    }
-
-    function getFilteredTeas() {
-      return currentCat === '全部' ? teas : teas.filter(t => t.cat === currentCat);
-    }
-
     function renderTeaList() {
       const listEl = document.getElementById('teaList');
-      const filtered = getFilteredTeas();
-      listEl.innerHTML = filtered.map(t => `
+      listEl.innerHTML = teas.map(t => `
         <button class="tea-chip ${t.id === currentTeaId ? 'active' : ''}" onclick="selectTea('${t.id}')">
           ${t.name}
         </button>
@@ -803,7 +728,6 @@
       if (isEdit) {
         const t = getTea();
         document.getElementById('fName').value = t.name;
-        document.getElementById('fCat').value = t.cat || '烏龍青茶';
         document.getElementById('fTemp').value = t.temp;
         document.getElementById('fRatio').value = t.ratio;
         document.getElementById('fRinse').value = t.rinse;
@@ -812,7 +736,6 @@
         document.getElementById('fInc').value = t.inc;
       } else {
         document.getElementById('fName').value = '';
-        document.getElementById('fCat').value = currentCat === '全部' ? '烏龍青茶' : currentCat;
         document.getElementById('fTemp').value = '95°C';
         document.getElementById('fRatio').value = '球狀鋪滿壺底';
         document.getElementById('fRinse').value = 10;
@@ -830,7 +753,6 @@
       if (!name) { alert('請輸入茶種名稱'); return; }
       const item = {
         id: modalMode === 'edit' ? currentTeaId : 'tea_' + Date.now(),
-        cat: document.getElementById('fCat').value,
         name,
         temp: document.getElementById('fTemp').value.trim() || '95°C',
         ratio: document.getElementById('fRatio').value.trim() || '依個人習慣',
@@ -849,8 +771,6 @@
       }
       saveTeasToStorage();
       closeModal();
-      if (currentCat !== '全部' && currentCat !== item.cat) currentCat = item.cat;
-      renderCatTabs();
       selectTea(item.id);
     }
 
@@ -861,14 +781,11 @@
       currentTeaId = teas[0].id;
       saveTeasToStorage();
       closeModal();
-      renderCatTabs();
       selectTea(currentTeaId);
     }
 
-    renderCatTabs();
     selectTea(currentTeaId);
 
-    // 註冊離線 Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
